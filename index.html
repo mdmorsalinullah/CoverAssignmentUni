@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cover page maker</title>
+<title>Assignment &amp; Lab Report Cover Page Generator – Cover Assignment Uni</title>
+<meta name="description" content="Free university cover page maker for assignments, lab reports and group assignments. Fill in your details and download an A4 PDF or Word file.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Assignment &amp; Lab Report Cover Page Generator">
+<meta property="og:description" content="Free university cover page maker for assignments, lab reports and group assignments. Fill in your details and download an A4 PDF or Word file.">
+<link rel="canonical" href="https://coverassignmentuni.vercel.app/">
 <style>
 :root{--bg:#f3f4f6;--panel:#fff;--ink:#1f2937;--mute:#6b7280;--line:#dde1e7;--bd:#c4c9d2;--accent:#1e40af;--accent2:#1a3699;--accent-ink:#fff;--field:#fff;--desk:#e3e6ea;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -58,6 +63,13 @@ button.ghost{border:0;background:none;height:auto;padding:0;margin-top:14px;colo
 .desk{background:var(--desk);border:1px solid var(--line);border-radius:6px;padding:24px}
 @media(max-width:900px){.desk{padding:10px}}
 .foot{color:var(--mute);font-size:12.5px;margin:10px 0 0}
+.intro{max-width:1280px;margin:0 auto;padding:22px 24px 0}
+.intro h1{margin:0 0 4px;font-size:20px;font-weight:600}
+.intro p{margin:0;color:var(--mute);max-width:70ch}
+.about{max-width:1280px;margin:0 auto;padding:0 24px 40px;color:var(--mute);font-size:13.5px}
+.about h2{font-size:15px;font-weight:600;color:var(--ink);margin:18px 0 6px}
+.about ol,.about ul{margin:0;padding-left:20px}
+@media(max-width:900px){.intro{padding:16px 12px 0}.about{padding:0 12px 28px}}
 .plist{display:grid;grid-template-columns:auto auto;gap:10px 48px;justify-content:center;text-align:left;font-size:22px;max-width:100%}
 .grp .sub{font-size:20px;margin:0}
 #stage{width:100%;overflow:hidden;position:relative}
@@ -81,7 +93,7 @@ button.ghost{border:0;background:none;height:auto;padding:0;margin-top:14px;colo
 @media print{
 @page{size:A4;margin:0}
 html,body{background:#fff}
-header,.panel,.bar,.hint,.note,.foot{display:none!important}
+header,.panel,.bar,.hint,.note,.foot,.intro,.about{display:none!important}
 .desk{padding:0;background:none;border:0}
 .app{display:block;padding:0;max-width:none}
 #stage{height:auto!important;overflow:visible}
@@ -94,9 +106,13 @@ body{margin:0}
 </head>
 <body>
 <header class="top">
-<div class="brand"><span class="logo-m"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.75h5.5l3 3v9.5H4z"/><path d="M9.5 1.75v3h3M6 8h4.5M6 10.5h4.5"/></svg></span>Cover Page Generator</div>
+<div class="brand"><span class="logo-m"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.75h5.5l3 3v9.5H4z"/><path d="M9.5 1.75v3h3M6 8h4.5M6 10.5h4.5"/></svg></span>Cover Assignment Uni</div>
 <div class="sub">Lab report · Assignment · Group assignment</div>
 </header>
+<div class="intro">
+<h1>Assignment &amp; Lab Report Cover Page Generator</h1>
+<p>Create a university cover page for a lab report, assignment or group assignment. Fill in the details, check the A4 preview and download it as PDF or Word.</p>
+</div>
 <main class="app">
 <form class="panel" id="f" autocomplete="off" onsubmit="return false">
 <div class="banner" id="banner" hidden>Prepared by your faculty. Add your name and ID below. Anything you change is saved only on this device.</div>
@@ -159,6 +175,21 @@ body{margin:0}
 <p class="foot">Grey text in the preview is a placeholder and is not included in the file. The Word file does not include the logo. For non-English text, use Print / Save as PDF.</p>
 </section>
 </main>
+<section class="about">
+<h2>How to make a university assignment cover page</h2>
+<ol>
+<li>Choose lab report, assignment or group assignment.</li>
+<li>Enter the course, faculty, student and university details.</li>
+<li>Check the A4 preview, then download the cover page as PDF or Word.</li>
+</ol>
+<h2>What you can do</h2>
+<ul>
+<li>Add the names and IDs of every member in a group assignment.</li>
+<li>Add “Submitted to” and “Submitted by” labels if your university needs them.</li>
+<li>Add your university logo as a faint watermark.</li>
+<li>Faculty can prepare the format once and share a link, so students only add their own name and ID.</li>
+</ul>
+</section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="var x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';document.head.appendChild(x)"></script>
 <script>
 (function(){
