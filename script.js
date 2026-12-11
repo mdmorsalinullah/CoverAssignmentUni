@@ -238,7 +238,7 @@ $('dlBtn').onclick=function(){
   if(res==='chars'){setNote('Your text has letters the PDF font cannot draw. Opening the print dialog instead: choose Save as PDF.');printPage();return}
   var kind=type()==='lab'?'Lab-Report':type()==='group'?'Group-Assignment':'Assignment',code=v('code').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'');
   var name=kind+'-Cover-Page'+(code?'-'+code:'')+'.pdf';
-  saveBlob(res,name).then(function(){setNote('PDF saved: '+name);statCall('download')}).catch(function(e){if(e&&e.code==='declined')return;setNote('The PDF could not be saved. Try Print / Save as PDF.')});
+  saveBlob(res,name).then(function(){setNote('PDF saved: '+name)}).catch(function(e){if(e&&e.code==='declined')return;setNote('The PDF could not be saved. Try Print / Save as PDF.')});
 };
 function makeDoc(){
   var gs=model(),h='',first=true;
@@ -281,7 +281,7 @@ $('wdBtn').onclick=function(){
   var blob;try{blob=makeDoc()}catch(e){setNote('Could not build the Word file.');return}
   var kind=type()==='lab'?'Lab-Report':type()==='group'?'Group-Assignment':'Assignment',code=v('code').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'');
   var name=kind+'-Cover-Page'+(code?'-'+code:'')+'.doc';
-  saveBlob(blob,name).then(function(){setNote('Word file saved: '+name);statCall('download')}).catch(function(e){if(e&&e.code==='declined')return;setNote('The Word file could not be saved here.')});
+  saveBlob(blob,name).then(function(){setNote('Word file saved: '+name)}).catch(function(e){if(e&&e.code==='declined')return;setNote('The Word file could not be saved here.')});
 };
 function collect(){
   var f={};PIDS.forEach(function(i){var t=v(i);if(t)f[i]=t});
@@ -329,24 +329,6 @@ if($('fileBtn'))$('fileBtn').onclick=function(){
     return saveBlob(new Blob([src],{type:'text/html'}),'Cover-Page-Maker-'+nm+'.html');
   }).then(function(){shareMsg('Ready-made file saved. Send it to your students; they open it in Chrome and only enter their name and ID.')}).catch(function(){shareMsg('The ready-made file could not be built. This option works on the hosted website, not when index.html is opened straight from your computer.')});
 };
-var STATS_URL='/api/stats';
-function fmtNum(n){return Number(n).toLocaleString('en-US')}
-function showStats(d){
-  if(!d||typeof d.visits!=='number'||typeof d.downloads!=='number')return;
-  $('stVisits').textContent=fmtNum(d.visits);
-  $('stDownloads').textContent=fmtNum(d.downloads);
-  $('stats').hidden=false;
-}
-function statCall(type){
-  if(!/^https?:$/.test(location.protocol))return;
-  var opt=type?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:type})}:{};
-  fetch(STATS_URL,opt).then(function(r){return r.ok?r.json():null}).then(showStats).catch(function(){});
-}
-function statsInit(){
-  var counted=false;
-  try{counted=sessionStorage.getItem('cv:visit')==='1';if(!counted)sessionStorage.setItem('cv:visit','1')}catch(e){}
-  statCall(counted?null:'visit');
-}
 window.addEventListener("resize",fit);
-load();applyPreset();syncParts();buildPlist();render();statsInit();
+load();applyPreset();syncParts();buildPlist();render();
 })();
