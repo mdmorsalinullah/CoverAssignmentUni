@@ -76,7 +76,7 @@ function render(){
     +line("atl",v("title"),isT?"Term Paper Title":isA?"Assignment Title":"Experiment Title")
     
     +(isT?'':(num?'<p class="num">'+kind+' ('+esc(num)+')</p>':'<p class="num ph">'+kind+' (0x)</p>'))+'</div>';
-  h+='<div class="grp stu">'+(lbl?'<p class="sub">Submitted by:</p>':'')+(isG?pHtml():field("Name:",v("name"),"Your name")+field("ID:",v("sid"),"Your ID"))
+  h+='<div class="grp stu">'+(lbl?'<p class="sub">Submitted by:</p>':'')+(isG?pHtml():line("sn",v("name"),"Your name")+field("ID:",v("sid"),"Your ID"))
     +'<p><b>Batch:</b> '+(v("batch")?esc(v("batch")):'<span class="ph">Batch</span>')
     +'&nbsp;&nbsp;&nbsp;&nbsp;<b>Section:</b> '+(v("sec")?esc(v("sec")):'<span class="ph">Section</span>')+'</p>'
     +field("Date of Submission:",fmtDate(v("date")),"Date")+'</div>';
@@ -188,7 +188,7 @@ function model(){
   L(g1,ct,24,1);if($('lbls').checked)L(g1,'Submitted to:',20,0);L(g1,ft,24,1,14);L(g1,v('desig'),20,0);
   L(g2,kind,34,1);L(g2,v('title'),24,1,0,1);L(g2,kd==='term'?'':(v('num')?kind+' ('+v('num')+')':''),20,1);
   if($('lbls').checked)L(g3,'Submitted by:',20,0);
-  if(isGroupT(T)){var pn_=syncParts();for(var k=0;k<pn_;k++){var pn=parts[k].n.trim(),pi=parts[k].i.trim();if(pn||pi)g3.push({segs:[{t:pn,b:0}],s:20,mt:0,ptab:1,name:pn,id:pi})}}else{S(g3,'Name:',v('name'));S(g3,'ID:',v('sid'))}
+  if(isGroupT(T)){var pn_=syncParts();for(var k=0;k<pn_;k++){var pn=parts[k].n.trim(),pi=parts[k].i.trim();if(pn||pi)g3.push({segs:[{t:pn,b:0}],s:20,mt:0,ptab:1,name:pn,id:pi})}}else{L(g3,v('name'),20,0);S(g3,'ID:',v('sid'))}
   var bs=[];if(v('batch')){bs.push({t:'Batch: ',b:1},{t:v('batch'),b:0})}
   if(v('sec')){if(bs.length)bs.push({t:'      ',b:0});bs.push({t:'Section: ',b:1},{t:v('sec'),b:0})}
   if(bs.length)g3.push({segs:bs,s:20,mt:0});
