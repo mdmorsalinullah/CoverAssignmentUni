@@ -184,16 +184,16 @@ function model(){
   var ft=fac?(fac+(ini?' ('+ini+')':'')):(ini?'('+ini+')':'');
   var g1=[],g2=[],g3=[],g4=[];
   function L(a,t,s,b,mt,bx){if(t)a.push({segs:[{t:t,b:b}],s:s,mt:mt||0,box:bx})}
-  function S(a,label,val){if(val)a.push({segs:[{t:label+' ',b:1},{t:val,b:0}],s:22,mt:0})}
-  L(g1,ct,28,1);if($('lbls').checked)L(g1,'Submitted to:',20,0);L(g1,ft,24,1,14);L(g1,v('desig'),20,0);
-  L(g2,kind,34,1);L(g2,v('title'),25,1,0,1);L(g2,kd==='term'?'':(v('num')?kind+' ('+v('num')+')':''),23,1);
+  function S(a,label,val){if(val)a.push({segs:[{t:label+' ',b:1},{t:val,b:0}],s:20,mt:0})}
+  L(g1,ct,24,1);if($('lbls').checked)L(g1,'Submitted to:',20,0);L(g1,ft,24,1,14);L(g1,v('desig'),20,0);
+  L(g2,kind,34,1);L(g2,v('title'),24,1,0,1);L(g2,kd==='term'?'':(v('num')?kind+' ('+v('num')+')':''),20,1);
   if($('lbls').checked)L(g3,'Submitted by:',20,0);
-  if(isGroupT(T)){var pn_=syncParts();for(var k=0;k<pn_;k++){var pn=parts[k].n.trim(),pi=parts[k].i.trim();if(pn||pi)g3.push({segs:[{t:pn,b:0}],s:22,mt:0,ptab:1,name:pn,id:pi})}}else{S(g3,'Name:',v('name'));S(g3,'ID:',v('sid'))}
+  if(isGroupT(T)){var pn_=syncParts();for(var k=0;k<pn_;k++){var pn=parts[k].n.trim(),pi=parts[k].i.trim();if(pn||pi)g3.push({segs:[{t:pn,b:0}],s:20,mt:0,ptab:1,name:pn,id:pi})}}else{S(g3,'Name:',v('name'));S(g3,'ID:',v('sid'))}
   var bs=[];if(v('batch')){bs.push({t:'Batch: ',b:1},{t:v('batch'),b:0})}
   if(v('sec')){if(bs.length)bs.push({t:'      ',b:0});bs.push({t:'Section: ',b:1},{t:v('sec'),b:0})}
-  if(bs.length)g3.push({segs:bs,s:22,mt:0});
+  if(bs.length)g3.push({segs:bs,s:20,mt:0});
   S(g3,'Date of Submission:',fmtDate(v('date')));
-  L(g4,v('dept'),24,1);L(g4,v('uni'),28,1);
+  L(g4,v('dept'),24,1);L(g4,v('uni'),24,1);
   return [g1,g2,g3,g4];
 }
 function makePdf(){
@@ -213,7 +213,7 @@ function makePdf(){
     else l.rows=[l.segs];
   })});
   var pts=[];gs.forEach(function(g){g.forEach(function(l){if(l.ptab)pts.push(l)})});
-  var tabS=22,nw=0,iw=0,gapPt=48*K;
+  var tabS=20,nw=0,iw=0,gapPt=48*K;
   function meas(sz){nw=0;iw=0;pts.forEach(function(l){fnt(0,sz);nw=Math.max(nw,doc.getTextWidth(l.name));fnt(1,sz);var w=doc.getTextWidth('ID: ');fnt(0,sz);w+=doc.getTextWidth(l.id);iw=Math.max(iw,w)})}
   meas(tabS);while(pts.length&&nw+iw+gapPt>maxW&&tabS>10){tabS-=1;meas(tabS)}
   var tx0=cx-(nw+gapPt+iw)/2;
