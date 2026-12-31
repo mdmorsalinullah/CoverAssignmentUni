@@ -17,13 +17,13 @@ function dec(nm){
 }
 function toName(pr){
   var t={lab:'l',assignment:'a',group:'g',term:'t',termgroup:'u',labgroup:'v'}[pr.type]||'l';
-  return enc(t+(pr.lbls==='1'?'1':'0')+'\x1f'+PIDS.map(function(i){return pr.f[i]||''}).join('\x1f'));
+  return enc(t+(pr.lbls==='1'?'1':'0')+(pr.sig==='1'?'1':'0')+'\x1f'+PIDS.map(function(i){return pr.f[i]||''}).join('\x1f'));
 }
 function fromName(nm){
   var parts=dec(nm).split('\x1f'),h=parts[0]||'',tp={l:'lab',a:'assignment',g:'group',t:'term',u:'termgroup',v:'labgroup'}[h.charAt(0)];
   if(!tp)throw new Error('bad');
   var f={};PIDS.forEach(function(i,k){var x=parts[k+1];if(x)f[i]=x});
-  return {v:1,type:tp,lbls:h.charAt(1)==='1'?'1':'',f:f};
+  return {v:1,type:tp,lbls:h.charAt(1)==='1'?'1':'',sig:h.charAt(2)==='1'?'1':'',f:f};
 }
 var ARTIFACT_URL='';
 var hadSaved=false;
@@ -76,7 +76,7 @@ function render(){
     +line("atl",v("title"),isT?"Term Paper Title":isA?"Assignment Title":"Experiment Title")
     
     +(isT?'':(num?'<p class="num">'+kind+' ('+esc(num)+')</p>':'<p class="num ph">'+kind+' (0x)</p>'))+'</div>';
-  h+='<div class="grp stu">'+(lbl?'<p class="sub">Submitted by:</p>':'')+(isG?pHtml():line("sn",v("name"),"Your name")+field("ID:",v("sid"),"Your ID"))
+  h+='<div class="grp stu">'+(lbl?'<p class="sub">Submitted by:</p>':'')+(isG?pHtml():line("sn",v("name"),"Your name")+field("ID:",v("sid"),"Your ID")+($("sig").checked?'<p><b>Signature:</b> <span class="sigl"></span></p>':''))
     +'<p><b>Batch:</b> '+(v("batch")?esc(v("batch")):'<span class="ph">Batch</span>')
     +'&nbsp;&nbsp;&nbsp;&nbsp;<b>Section:</b> '+(v("sec")?esc(v("sec")):'<span class="ph">Section</span>')+'</p>'
     +field("Date of Submission:",fmtDate(v("date")),"Date")+'</div>';
@@ -96,7 +96,7 @@ function fit(){
   stage.style.height=Math.round(1123*s)+"px";
 }
 function save(){
-  try{var o={type:type()};ids.forEach(function(i){o[i]=$(i).value});o.pcount=$('pcount').value;o.parts=parts;o.lbls=$('lbls').checked?'1':'';localStorage.setItem(SK,JSON.stringify(o))}catch(e){}
+  try{var o={type:type()};ids.forEach(function(i){o[i]=$(i).value});o.pcount=$('pcount').value;o.parts=parts;o.lbls=$('lbls').checked?'1':'';o.sig=$('sig').checked?'1':'';localStorage.setItem(SK,JSON.stringify(o))}catch(e){}
 }
 function load(){
   try{
@@ -105,6 +105,7 @@ function load(){
       if(Array.isArray(o.parts)){parts=o.parts.map(function(p){return {n:String(p&&p.n||''),i:String(p&&p.i||'')}})}
       if(typeof o.pcount==='string')$('pcount').value=o.pcount;
       $('lbls').checked=o.lbls==='1';
+      $('sig').checked=o.sig==='1';
       setType(o.type)}
   }catch(e){}
   if(!$("date").value){
@@ -115,7 +116,7 @@ function load(){
 $("f").addEventListener("input",onForm);
 $("f").addEventListener("change",function(e){if(e.target&&e.target.id==="pcount"){var n=syncParts();if(String($("pcount").value)!==String(n))$("pcount").value=n;ensureRows()}render();save()});
 $("reset").onclick=function(){
-  ids.forEach(function(i){$(i).value=""});parts=[{n:'',i:''},{n:'',i:''}];$("pcount").value="2";$("lbls").checked=false;
+  ids.forEach(function(i){$(i).value=""});parts=[{n:'',i:''},{n:'',i:''}];$("pcount").value="2";$("lbls").checked=false;$("sig").checked=false;
   logo=null;$("logoClr").hidden=true;$("logoFile").value="";
   try{localStorage.removeItem(SK)}catch(e){}
   load();syncParts();buildPlist();render();save();
@@ -142,11 +143,11 @@ function buildPlist(){
   }
 }
 function pHtml(){
-  var n=syncParts(),h='<div class="plist">';
+  var n=syncParts(),sg=$('sig').checked,h='<div class="plist'+(sg?' sig':'')+'">'+(sg?'<span></span><span></span><span>Signature</span>':'');
   for(var k=0;k<n;k++){
     var nm=parts[k].n.trim(),id=parts[k].i.trim();
     h+='<span'+(nm?'':' class="ph"')+'>'+esc(nm||'Participant '+(k+1)+' name')+'</span>'
-     +'<span><b>ID:</b> '+(id?esc(id):'<span class="ph">ID</span>')+'</span>';
+     +'<span><b>ID:</b> '+(id?esc(id):'<span class="ph">ID</span>')+'</span>'+(sg?'<span class="sigl"></span>':'');
   }
   return h+'</div>';
 }
@@ -188,7 +189,7 @@ function model(){
   L(g1,ct,21.3333,1);if($('lbls').checked)L(g1,'Submitted to:',18.6667,0);L(g1,ft,18.6667,1,14);L(g1,v('desig'),16,0);
   L(g2,kind,30.6667,1);L(g2,v('title'),21.3333,1,0,1);L(g2,kd==='term'?'':(v('num')?kind+' ('+v('num')+')':''),18.6667,1);
   if($('lbls').checked)L(g3,'Submitted by:',18.6667,0);
-  if(isGroupT(T)){var pn_=syncParts();for(var k=0;k<pn_;k++){var pn=parts[k].n.trim(),pi=parts[k].i.trim();if(pn||pi)g3.push({segs:[{t:pn,b:0}],s:18.6667,mt:0,ptab:1,name:pn,id:pi})}}else{L(g3,v('name'),18.6667,0);S(g3,'ID:',v('sid'))}
+  if(isGroupT(T)){var pn_=syncParts();if($('sig').checked)g3.push({segs:[{t:'',b:0}],s:18.6667,mt:0,ptab:1,name:'',id:'',head:1});for(var k=0;k<pn_;k++){var pn=parts[k].n.trim(),pi=parts[k].i.trim();if(pn||pi)g3.push({segs:[{t:pn,b:0}],s:18.6667,mt:0,ptab:1,name:pn,id:pi})}}else{L(g3,v('name'),18.6667,0);S(g3,'ID:',v('sid'));if($('sig').checked)S(g3,'Signature:','________________')}
   var bs=[];if(v('batch')){bs.push({t:'Batch: ',b:1},{t:v('batch'),b:0})}
   if(v('sec')){if(bs.length)bs.push({t:'      ',b:0});bs.push({t:'Section: ',b:1},{t:v('sec'),b:0})}
   if(bs.length)g3.push({segs:bs,s:18.6667,mt:0});
@@ -215,8 +216,9 @@ function makePdf(){
   var pts=[];gs.forEach(function(g){g.forEach(function(l){if(l.ptab)pts.push(l)})});
   var tabS=18.6667,nw=0,iw=0,gapPt=48*K;
   function meas(sz){nw=0;iw=0;pts.forEach(function(l){fnt(0,sz);nw=Math.max(nw,doc.getTextWidth(l.name));fnt(1,sz);var w=doc.getTextWidth('ID: ');fnt(0,sz);w+=doc.getTextWidth(l.id);iw=Math.max(iw,w)})}
-  meas(tabS);while(pts.length&&nw+iw+gapPt>maxW&&tabS>10){tabS-=1;meas(tabS)}
-  var tx0=cx-(nw+gapPt+iw)/2;
+  var sigOn=$('sig').checked,sw=sigOn?120*K:0,sg2=sigOn?22*K:0;if(sigOn)gapPt=24*K;
+  meas(tabS);while(pts.length&&nw+iw+gapPt+sg2+sw>maxW&&tabS>10){tabS-=1;meas(tabS)}
+  var tx0=cx-(nw+gapPt+iw+sg2+sw)/2;
   function gh(g){var h=0;g.forEach(function(l,i){h+=l.mt+(i?10:0)+l.rows.length*l.s*1.45+(l.box?23:0)});return h}
   var tot=0,n=0;gs.forEach(function(g){if(g.length){tot+=gh(g);n++}});
   var gap=n>1?Math.max(0,(bot-top-tot)/(n-1)):0,y=top;
@@ -228,7 +230,7 @@ function makePdf(){
       if(l.box){var mw=0;l.rows.forEach(function(r){fnt(r[0].b,l.s);mw=Math.max(mw,doc.getTextWidth(r[0].t))});
         var bw=mw+44*K,bh=l.rows.length*l.s*1.45+23;doc.setLineWidth(1.1);doc.rect(cx-bw/2,y*K,bw,bh*K);doc.setLineWidth(0.75);y+=11.5}
       l.rows.forEach(function(r){
-        if(l.ptab){var bx=(y+l.s*1.04)*K;fnt(0,tabS);if(l.name)doc.text(l.name,tx0,bx);if(l.id){fnt(1,tabS);doc.text('ID: ',tx0+nw+gapPt,bx);var iw0=doc.getTextWidth('ID: ');fnt(0,tabS);doc.text(l.id,tx0+nw+gapPt+iw0,bx)}y+=l.s*1.45;return}
+        if(l.ptab){var bx=(y+l.s*1.04)*K;fnt(0,tabS);if(l.name)doc.text(l.name,tx0,bx);if(l.id){fnt(1,tabS);doc.text('ID: ',tx0+nw+gapPt,bx);var iw0=doc.getTextWidth('ID: ');fnt(0,tabS);doc.text(l.id,tx0+nw+gapPt+iw0,bx)}if(sigOn){var sx=tx0+nw+gapPt+iw+sg2;if(l.head){fnt(0,tabS);doc.text('Signature',sx,bx)}else doc.line(sx,bx+2,sx+sw,bx+2)}y+=l.s*1.45;return}
         var w=0;r.forEach(function(s){fnt(s.b,l.s);w+=doc.getTextWidth(s.t)});
         var x=cx-w/2;
         r.forEach(function(s){fnt(s.b,l.s);doc.text(s.t,x,(y+l.s*1.04)*K);x+=doc.getTextWidth(s.t)});
@@ -263,7 +265,7 @@ function makeDoc(){
       var mt=(i?7.5:0)+l.mt*0.75;
       if(l.ptab){
         if(!tab){h+='<table align="center" style="border-collapse:collapse;margin-top:'+mt+'pt">';tab=true}
-        h+='<tr><td style="padding:3pt 28pt 3pt 0;text-align:left;'+fs(l)+'">'+sp(l.name)+'</td><td style="padding:3pt 0;text-align:left;'+fs(l)+'">'+(l.id?'<b>ID:</b> '+sp(l.id):'')+'</td></tr>';
+        h+='<tr><td style="padding:3pt 28pt 3pt 0;text-align:left;'+fs(l)+'">'+sp(l.name)+'</td><td style="padding:3pt 0;text-align:left;'+fs(l)+'">'+(l.id?'<b>ID:</b> '+sp(l.id):'')+'</td>'+($('sig').checked?'<td style="padding:3pt 0 3pt 20pt;'+fs(l)+'">'+(l.head?'Signature':'______________')+'</td>':'')+'</tr>';
         return;
       }
       if(tab){h+='</table>';tab=false}
@@ -296,7 +298,7 @@ $('wdBtn').onclick=function(){
 };
 function collect(){
   var f={};PIDS.forEach(function(i){var t=v(i);if(t)f[i]=t});
-  return {v:1,type:type(),lbls:$('lbls').checked?'1':'',f:f};
+  return {v:1,type:type(),lbls:$('lbls').checked?'1':'',sig:$('sig').checked?'1':'',f:f};
 }
 function shareMsg(t){$('shareNote').textContent=t}
 function hasContent(pr){return Object.keys(pr.f).length>0}
@@ -305,6 +307,7 @@ function applyPreset(){
   if(!hadSaved){
     setType(PRESET.type);
     $('lbls').checked=PRESET.lbls==='1';
+    $('sig').checked=PRESET.sig==='1';
     PIDS.forEach(function(i){var val=typeof PRESET.f[i]==='string'?PRESET.f[i]:'';if(val)$(i).value=val});
     if(PRESET.logo&&typeof PRESET.logo.url==='string'){logo=PRESET.logo;$('logoClr').hidden=false}
   }
@@ -351,10 +354,10 @@ function docsHtml(){
   gs.forEach(function(g,gi){
     if(gi){h+=gap;plain.push('')}
     var rows='';
-    function flush(){if(rows){h+='<table align="center" style="border-collapse:collapse;border:none;margin-left:auto;margin-right:auto"><colgroup><col width="270"><col width="190"></colgroup>'+rows+'</table>';rows=''}}
+    function flush(){if(rows){h+='<table align="center" style="border-collapse:collapse;border:none;margin-left:auto;margin-right:auto"><colgroup>'+($('sig').checked?'<col width="240"><col width="180"><col width="130">':'<col width="270"><col width="190">')+'</colgroup>'+rows+'</table>';rows=''}}
     g.forEach(function(l){
       if(l.ptab){
-        rows+='<tr><td style="'+none+'">'+run(l.name,0,l.s)+'</td><td style="'+none+'">'+(l.id?run('ID: ',1,l.s)+run(l.id,0,l.s):'')+'</td></tr>';
+        rows+='<tr><td style="'+none+'">'+run(l.name,0,l.s)+'</td><td style="'+none+'">'+(l.id?run('ID: ',1,l.s)+run(l.id,0,l.s):'')+'</td>'+($('sig').checked?'<td style="'+none+'">'+run(l.head?'Signature':'______________',0,l.s)+'</td>':'')+'</tr>';
         plain.push(l.name+'   '+(l.id?'ID: '+l.id:''));return;
       }
       flush();
