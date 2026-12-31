@@ -16,11 +16,11 @@ function dec(nm){
   return new TextDecoder().decode(new Uint8Array(by));
 }
 function toName(pr){
-  var t={lab:'l',assignment:'a',group:'g'}[pr.type]||'l';
+  var t={lab:'l',assignment:'a',group:'g',term:'t',termgroup:'u',labgroup:'v'}[pr.type]||'l';
   return enc(t+(pr.lbls==='1'?'1':'0')+'\x1f'+PIDS.map(function(i){return pr.f[i]||''}).join('\x1f'));
 }
 function fromName(nm){
-  var parts=dec(nm).split('\x1f'),h=parts[0]||'',tp={l:'lab',a:'assignment',g:'group'}[h.charAt(0)];
+  var parts=dec(nm).split('\x1f'),h=parts[0]||'',tp={l:'lab',a:'assignment',g:'group',t:'term',u:'termgroup',v:'labgroup'}[h.charAt(0)];
   if(!tp)throw new Error('bad');
   var f={};PIDS.forEach(function(i,k){var x=parts[k+1];if(x)f[i]=x});
   return {v:1,type:tp,lbls:h.charAt(1)==='1'?'1':'',f:f};
@@ -38,7 +38,17 @@ if(PRESET){var hs=0,tx=JSON.stringify(PRESET.f)+PRESET.type;for(var q=0;q<tx.len
 var ids=["code","course","title","num","facName","facIni","desig","name","sid","batch","sec","date","dept","uni"];
 var sheet=$("sheet"),stage=$("stage");
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-function type(){return document.querySelector('input[name=type]:checked').value}
+function type(){
+  var k=document.querySelector('input[name=type]:checked').value;
+  return $('grp').checked?({lab:'labgroup',assignment:'group',term:'termgroup'}[k]||k):k;
+}
+function kindOf(t){return t==='labgroup'?'lab':t==='group'?'assignment':t==='termgroup'?'term':t}
+function isGroupT(t){return t==='labgroup'||t==='group'||t==='termgroup'}
+function setType(t){
+  var r=document.querySelector('input[name=type][value="'+kindOf(t)+'"]');if(r)r.checked=true;
+  $('grp').checked=isGroupT(t);
+}
+function fileKind(){var t=type();return (isGroupT(t)?'Group-':'')+{lab:'Lab-Report',assignment:'Assignment',term:'Term-Paper'}[kindOf(t)]}
 function v(id){return $(id).value.trim()}
 function fmtDate(s){
   if(!s)return "";
@@ -52,20 +62,20 @@ function field(label,val,ph){
   return '<p><b>'+esc(label)+'</b> '+(val?esc(val):'<span class="ph">'+esc(ph)+'</span>')+'</p>';
 }
 function render(){
-  var isA=type()!=="lab",isG=type()==="group",lbl=$("lbls").checked;
+  var T=type(),kd=kindOf(T),isA=kd!=="lab",isT=kd==="term",isG=isGroupT(T),lbl=$("lbls").checked;
   var code=v("code"),course=v("course");
   var courseTxt=(code||course)?(code+(code&&course?": ":"")+course):"";
   var fac=v("facName"),ini=v("facIni");
   var facTxt=fac?(fac+(ini?" ("+ini+")":"")):(ini?"("+ini+")":"");
-  var num=v("num"),kind=isA?"Assignment":"Lab Report";
+  var num=v("num"),kind={lab:"Lab Report",assignment:"Assignment",term:"Term Paper"}[kd];
   var h=(logo?'<img class="wm" alt="" src="'+logo.url+'">':'')+'<div class="frame">';
   h+='<div class="grp">'+line("course",courseTxt,"Course Code: Course Title")
     +(lbl?'<p class="sub">Submitted to:</p>':'')+line("fac",facTxt,"Faculty Name (Initial)")
     +line("des",v("desig"),"Faculty Designation")+'</div>';
   h+='<div class="grp">'+'<p class="kind">'+kind+'</p>'
-    +line("atl",v("title"),isA?"Assignment Title":"Experiment Title")
+    +line("atl",v("title"),isT?"Term Paper Title":isA?"Assignment Title":"Experiment Title")
     
-    +(num?'<p class="num">'+kind+' ('+esc(num)+')</p>':'<p class="num ph">'+kind+' (0x)</p>')+'</div>';
+    +(isT?'':(num?'<p class="num">'+kind+' ('+esc(num)+')</p>':'<p class="num ph">'+kind+' (0x)</p>'))+'</div>';
   h+='<div class="grp stu">'+(lbl?'<p class="sub">Submitted by:</p>':'')+(isG?pHtml():field("Name:",v("name"),"Your name")+field("ID:",v("sid"),"Your ID"))
     +'<p><b>Batch:</b> '+(v("batch")?esc(v("batch")):'<span class="ph">Batch</span>')
     +'&nbsp;&nbsp;&nbsp;&nbsp;<b>Section:</b> '+(v("sec")?esc(v("sec")):'<span class="ph">Section</span>')+'</p>'
@@ -75,8 +85,9 @@ function render(){
   h+='</div>';
   sheet.innerHTML=h;
   $("soloBox").hidden=isG;$("grpBox").hidden=!isG;
-  $("titleLbl").textContent=isA?"Assignment title":"Experiment title (optional)";
+  $("titleLbl").textContent=isT?"Term paper title":isA?"Assignment title":"Experiment title (optional)";
   $("numLbl").textContent=isA?"Assignment number (optional)":"Lab report number";
+  $("num").closest("label").hidden=isT;
   fit();
 }
 function fit(){
@@ -94,7 +105,7 @@ function load(){
       if(Array.isArray(o.parts)){parts=o.parts.map(function(p){return {n:String(p&&p.n||''),i:String(p&&p.i||'')}})}
       if(typeof o.pcount==='string')$('pcount').value=o.pcount;
       $('lbls').checked=o.lbls==='1';
-      var r=document.querySelector('input[name=type][value="'+o.type+'"]');if(r)r.checked=true}
+      setType(o.type)}
   }catch(e){}
   if(!$("date").value){
     var d=new Date();
@@ -167,7 +178,7 @@ $('logoFile').onchange=function(){
 $('logoClr').onclick=function(){logo=null;$('logoFile').value='';this.hidden=true;render()};
 var dl=null,K=0.75;
 function model(){
-  var isA=type()!=='lab',kind=isA?'Assignment':'Lab Report';
+  var T=type(),kd=kindOf(T),isA=kd!=='lab',kind={lab:'Lab Report',assignment:'Assignment',term:'Term Paper'}[kd];
   var code=v('code'),course=v('course'),fac=v('facName'),ini=v('facIni');
   var ct=(code||course)?(code+(code&&course?': ':'')+course):'';
   var ft=fac?(fac+(ini?' ('+ini+')':'')):(ini?'('+ini+')':'');
@@ -175,9 +186,9 @@ function model(){
   function L(a,t,s,b,mt,bx){if(t)a.push({segs:[{t:t,b:b}],s:s,mt:mt||0,box:bx})}
   function S(a,label,val){if(val)a.push({segs:[{t:label+' ',b:1},{t:val,b:0}],s:22,mt:0})}
   L(g1,ct,28,1);if($('lbls').checked)L(g1,'Submitted to:',20,0);L(g1,ft,24,1,14);L(g1,v('desig'),20,0);
-  L(g2,kind,34,1);L(g2,v('title'),25,1,0,1);L(g2,v('num')?kind+' ('+v('num')+')':'',23,1);
+  L(g2,kind,34,1);L(g2,v('title'),25,1,0,1);L(g2,kd==='term'?'':(v('num')?kind+' ('+v('num')+')':''),23,1);
   if($('lbls').checked)L(g3,'Submitted by:',20,0);
-  if(type()==='group'){var pn_=syncParts();for(var k=0;k<pn_;k++){var pn=parts[k].n.trim(),pi=parts[k].i.trim();if(pn||pi)g3.push({segs:[{t:pn,b:0}],s:22,mt:0,ptab:1,name:pn,id:pi})}}else{S(g3,'Name:',v('name'));S(g3,'ID:',v('sid'))}
+  if(isGroupT(T)){var pn_=syncParts();for(var k=0;k<pn_;k++){var pn=parts[k].n.trim(),pi=parts[k].i.trim();if(pn||pi)g3.push({segs:[{t:pn,b:0}],s:22,mt:0,ptab:1,name:pn,id:pi})}}else{S(g3,'Name:',v('name'));S(g3,'ID:',v('sid'))}
   var bs=[];if(v('batch')){bs.push({t:'Batch: ',b:1},{t:v('batch'),b:0})}
   if(v('sec')){if(bs.length)bs.push({t:'      ',b:0});bs.push({t:'Section: ',b:1},{t:v('sec'),b:0})}
   if(bs.length)g3.push({segs:bs,s:22,mt:0});
@@ -236,7 +247,7 @@ $('dlBtn').onclick=function(){
   if(!window.jspdf){setNote('The PDF tool could not load (check your internet connection). Opening the print dialog instead: choose Save as PDF.');printPage();return}
   var res;try{res=makePdf()}catch(e){setNote('Could not build the PDF directly. Opening the print dialog instead: choose Save as PDF.');printPage();return}
   if(res==='chars'){setNote('Your text has letters the PDF font cannot draw. Opening the print dialog instead: choose Save as PDF.');printPage();return}
-  var kind=type()==='lab'?'Lab-Report':type()==='group'?'Group-Assignment':'Assignment',code=v('code').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'');
+  var kind=fileKind(),code=v('code').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'');
   var name=kind+'-Cover-Page'+(code?'-'+code:'')+'.pdf';
   saveBlob(res,name).then(function(){setNote('PDF saved: '+name)}).catch(function(e){if(e&&e.code==='declined')return;setNote('The PDF could not be saved. Try Print / Save as PDF.')});
 };
@@ -279,7 +290,7 @@ function saveBlob(blob,name){
 }
 $('wdBtn').onclick=function(){
   var blob;try{blob=makeDoc()}catch(e){setNote('Could not build the Word file.');return}
-  var kind=type()==='lab'?'Lab-Report':type()==='group'?'Group-Assignment':'Assignment',code=v('code').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'');
+  var kind=fileKind(),code=v('code').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'');
   var name=kind+'-Cover-Page'+(code?'-'+code:'')+'.doc';
   saveBlob(blob,name).then(function(){setNote('Word file saved: '+name)}).catch(function(e){if(e&&e.code==='declined')return;setNote('The Word file could not be saved here.')});
 };
@@ -292,7 +303,7 @@ function hasContent(pr){return Object.keys(pr.f).length>0}
 function applyPreset(){
   if(!PRESET)return;
   if(!hadSaved){
-    var r=document.querySelector('input[name=type][value="'+PRESET.type+'"]');if(r)r.checked=true;
+    setType(PRESET.type);
     $('lbls').checked=PRESET.lbls==='1';
     PIDS.forEach(function(i){var val=typeof PRESET.f[i]==='string'?PRESET.f[i]:'';if(val)$(i).value=val});
     if(PRESET.logo&&typeof PRESET.logo.url==='string'){logo=PRESET.logo;$('logoClr').hidden=false}
@@ -331,4 +342,32 @@ if($('fileBtn'))$('fileBtn').onclick=function(){
 };
 window.addEventListener("resize",fit);
 load();applyPreset();syncParts();buildPlist();render();
+})();
+
+/* ===== Landing animations (scroll reveal and the "how it works" steps) ===== */
+(function(){
+  var nav=document.getElementById('nav');
+  function onScroll(){if(nav)nav.classList.toggle('scrolled',window.scrollY>24)}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  var reveals=document.querySelectorAll('.reveal');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!('IntersectionObserver' in window)||reduce){
+    for(var i=0;i<reveals.length;i++)reveals[i].classList.add('in');
+    return;
+  }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}});
+  },{threshold:.15});
+  for(var k=0;k<reveals.length;k++)io.observe(reveals[k]);
+  var paper=document.querySelector('.how-paper'),steps=document.querySelectorAll('.how-steps li');
+  if(paper&&steps.length){
+    var so=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting)return;
+        paper.setAttribute('data-step',e.target.getAttribute('data-step'));
+        for(var n=0;n<steps.length;n++)steps[n].classList.toggle('active',steps[n]===e.target);
+      });
+    },{rootMargin:'-42% 0px -42% 0px'});
+    for(var m=0;m<steps.length;m++)so.observe(steps[m]);
+  }
 })();
