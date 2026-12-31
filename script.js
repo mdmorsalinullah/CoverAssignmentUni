@@ -184,16 +184,16 @@ function model(){
   var ft=fac?(fac+(ini?' ('+ini+')':'')):(ini?'('+ini+')':'');
   var g1=[],g2=[],g3=[],g4=[];
   function L(a,t,s,b,mt,bx){if(t)a.push({segs:[{t:t,b:b}],s:s,mt:mt||0,box:bx})}
-  function S(a,label,val){if(val)a.push({segs:[{t:label+' ',b:1},{t:val,b:0}],s:20,mt:0})}
-  L(g1,ct,24,1);if($('lbls').checked)L(g1,'Submitted to:',20,0);L(g1,ft,24,1,14);L(g1,v('desig'),20,0);
-  L(g2,kind,34,1);L(g2,v('title'),24,1,0,1);L(g2,kd==='term'?'':(v('num')?kind+' ('+v('num')+')':''),20,1);
-  if($('lbls').checked)L(g3,'Submitted by:',20,0);
-  if(isGroupT(T)){var pn_=syncParts();for(var k=0;k<pn_;k++){var pn=parts[k].n.trim(),pi=parts[k].i.trim();if(pn||pi)g3.push({segs:[{t:pn,b:0}],s:20,mt:0,ptab:1,name:pn,id:pi})}}else{L(g3,v('name'),20,0);S(g3,'ID:',v('sid'))}
+  function S(a,label,val){if(val)a.push({segs:[{t:label+' ',b:1},{t:val,b:0}],s:18.6667,mt:0})}
+  L(g1,ct,21.3333,1);if($('lbls').checked)L(g1,'Submitted to:',18.6667,0);L(g1,ft,18.6667,1,14);L(g1,v('desig'),16,0);
+  L(g2,kind,30.6667,1);L(g2,v('title'),21.3333,1,0,1);L(g2,kd==='term'?'':(v('num')?kind+' ('+v('num')+')':''),18.6667,1);
+  if($('lbls').checked)L(g3,'Submitted by:',18.6667,0);
+  if(isGroupT(T)){var pn_=syncParts();for(var k=0;k<pn_;k++){var pn=parts[k].n.trim(),pi=parts[k].i.trim();if(pn||pi)g3.push({segs:[{t:pn,b:0}],s:18.6667,mt:0,ptab:1,name:pn,id:pi})}}else{L(g3,v('name'),18.6667,0);S(g3,'ID:',v('sid'))}
   var bs=[];if(v('batch')){bs.push({t:'Batch: ',b:1},{t:v('batch'),b:0})}
   if(v('sec')){if(bs.length)bs.push({t:'      ',b:0});bs.push({t:'Section: ',b:1},{t:v('sec'),b:0})}
-  if(bs.length)g3.push({segs:bs,s:20,mt:0});
+  if(bs.length)g3.push({segs:bs,s:18.6667,mt:0});
   S(g3,'Date of Submission:',fmtDate(v('date')));
-  L(g4,v('dept'),24,1);L(g4,v('uni'),24,1);
+  L(g4,v('dept'),21.3333,1);L(g4,v('uni'),21.3333,1);
   return [g1,g2,g3,g4];
 }
 function makePdf(){
@@ -213,7 +213,7 @@ function makePdf(){
     else l.rows=[l.segs];
   })});
   var pts=[];gs.forEach(function(g){g.forEach(function(l){if(l.ptab)pts.push(l)})});
-  var tabS=20,nw=0,iw=0,gapPt=48*K;
+  var tabS=18.6667,nw=0,iw=0,gapPt=48*K;
   function meas(sz){nw=0;iw=0;pts.forEach(function(l){fnt(0,sz);nw=Math.max(nw,doc.getTextWidth(l.name));fnt(1,sz);var w=doc.getTextWidth('ID: ');fnt(0,sz);w+=doc.getTextWidth(l.id);iw=Math.max(iw,w)})}
   meas(tabS);while(pts.length&&nw+iw+gapPt>maxW&&tabS>10){tabS-=1;meas(tabS)}
   var tx0=cx-(nw+gapPt+iw)/2;
@@ -339,6 +339,46 @@ if($('fileBtn'))$('fileBtn').onclick=function(){
     var nm=(pr.f.code||pr.f.course||'Ready').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'')||'Ready';
     return saveBlob(new Blob([src],{type:'text/html'}),'Cover-Page-Maker-'+nm+'.html');
   }).then(function(){shareMsg('Ready-made file saved. Send it to your students; they open it in Chrome and only enter their name and ID.')}).catch(function(){shareMsg('The ready-made file could not be built. This option works on the hosted website, not when index.html is opened straight from your computer.')});
+};
+function docsHtml(){
+  var gs=model().filter(function(g){return g.length}),F="font-family:'Times New Roman';",h='',plain=[];
+  function pt(s){return Math.round(s*7.5)/10}
+  function sp(t){return esc(t).replace(/ {2,}/g,function(m){return new Array(m.length+1).join('&nbsp;')})}
+  function run(t,b,s){return '<span style="'+F+'font-size:'+pt(s)+'pt;font-weight:'+(b?'bold':'normal')+'">'+sp(t)+'</span>'}
+  function para(x){return '<p style="text-align:center;margin:0;line-height:1.5">'+x+'</p>'}
+  var blank=para('<span style="'+F+'font-size:14pt">&nbsp;</span>'),gap=blank+blank+blank+blank;
+  var none='border:none;padding:2pt 4pt';
+  gs.forEach(function(g,gi){
+    if(gi){h+=gap;plain.push('')}
+    var rows='';
+    function flush(){if(rows){h+='<table align="center" style="border-collapse:collapse;border:none;margin-left:auto;margin-right:auto"><colgroup><col width="270"><col width="190"></colgroup>'+rows+'</table>';rows=''}}
+    g.forEach(function(l){
+      if(l.ptab){
+        rows+='<tr><td style="'+none+'">'+run(l.name,0,l.s)+'</td><td style="'+none+'">'+(l.id?run('ID: ',1,l.s)+run(l.id,0,l.s):'')+'</td></tr>';
+        plain.push(l.name+'   '+(l.id?'ID: '+l.id:''));return;
+      }
+      flush();
+      var inner=l.segs.map(function(x){return run(x.t,x.b,l.s)}).join('');
+      plain.push(l.segs.map(function(x){return x.t}).join(''));
+      if(l.box)h+='<table align="center" style="border-collapse:collapse;margin-left:auto;margin-right:auto"><colgroup><col width="460"></colgroup><tr><td style="border:1pt solid #000000;padding:6pt 10pt">'+para(inner)+'</td></tr></table>';
+      else h+=para(inner);
+    });
+    flush();
+  });
+  return {html:'<meta charset="utf-8"><div>'+h+'</div>',text:plain.join('\n')};
+}
+function copyRich(html,text){
+  var ok=false;
+  function onCopy(e){e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',text);e.preventDefault();ok=true}
+  document.addEventListener('copy',onCopy);
+  try{document.execCommand('copy')}catch(e){}
+  document.removeEventListener('copy',onCopy);
+  return ok;
+}
+if($('gdBtn'))$('gdBtn').onclick=function(){
+  var d=docsHtml(),note=$('note');
+  if(!copyRich(d.html,d.text)){setNote('Could not copy in this browser. Please try Chrome on a computer.');return}
+  note.innerHTML='Copied. <a href="https://docs.new" target="_blank" rel="noopener">Open a new Google Doc</a> and press Ctrl+V (Cmd+V on Mac). The page border and logo watermark are not copied.';
 };
 window.addEventListener("resize",fit);
 load();applyPreset();syncParts();buildPlist();render();
