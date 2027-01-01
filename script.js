@@ -414,3 +414,103 @@ load();applyPreset();syncParts();buildPlist();render();
     for(var m=0;m<steps.length;m++)so.observe(steps[m]);
   }
 })();
+
+/* ===== UX touches: live highlight, download message, mobile bar, progress ===== */
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Highlight the line on the preview that just changed
+  var sheet=$('sheet');
+  function lines(){return Array.prototype.slice.call(sheet.querySelectorAll('p,.plist>span'))}
+  if(sheet&&window.MutationObserver){
+    var before=lines().map(function(e){return e.textContent});
+    new MutationObserver(function(){
+      var now=lines(),pool=before.slice();
+      now.forEach(function(el){
+        var k=pool.indexOf(el.textContent);
+        if(k>-1){pool.splice(k,1);return}
+        if(!el.classList.contains('ph')&&!el.querySelector('.ph'))el.classList.add('flash');
+      });
+      before=now.map(function(e){return e.textContent});
+    }).observe(sheet,{childList:true});
+  }
+
+  // Small success message after a download or copy
+  var note=$('note'),toast=$('toast'),timer;
+  if(note&&toast&&window.MutationObserver){
+    new MutationObserver(function(){
+      var t=note.textContent,msg=/^PDF saved/.test(t)?'PDF downloaded':/^Word file saved/.test(t)?'Word file downloaded':/^Copied/.test(t)?'Copied for Google Docs':'';
+      if(!msg)return;
+      $('toastTxt').textContent=msg;toast.classList.add('show');
+      clearTimeout(timer);timer=setTimeout(function(){toast.classList.remove('show')},2600);
+    }).observe(note,{childList:true});
+  }
+
+  // Phone: quick bar for preview and download while using the form
+  var mbar=$('mbar'),tool=$('tool'),stage=$('stage'),prev=$('mPrev'),onPreview=false;
+  var bar=$('progress'),links=document.querySelectorAll('.navlinks a');
+  function onScroll(){
+    var h=window.innerHeight,max=document.documentElement.scrollHeight-h;
+    if(bar)bar.style.transform='scaleX('+(max>0?Math.min(1,window.scrollY/max):0)+')';
+    if(mbar&&tool){
+      var r=tool.getBoundingClientRect();
+      mbar.classList.toggle('show',r.top<h*0.5&&r.bottom>h*0.6);
+      var s=stage.getBoundingClientRect();
+      onPreview=s.top<h*0.6&&s.bottom>h*0.4;
+      prev.textContent=onPreview?'Edit details':'See preview';
+    }
+    for(var i=0;i<links.length;i++){
+      var sec=document.querySelector(links[i].getAttribute('href'));
+      if(!sec)continue;
+      var b=sec.getBoundingClientRect();
+      links[i].classList.toggle('on',b.top<h*0.45&&b.bottom>h*0.45);
+    }
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);onScroll();
+  if(prev)prev.onclick=function(){(onPreview?$('f'):stage).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})};
+  if($('mDl'))$('mDl').onclick=function(){$('dlBtn').click()};
+
+  // Hero paper leans toward the mouse
+  var art=document.querySelector('.hero-art'),hero=document.querySelector('.hero');
+  if(art&&hero&&!reduce&&window.matchMedia&&window.matchMedia('(pointer: fine)').matches){
+    hero.addEventListener('pointermove',function(e){
+      var r=art.getBoundingClientRect();
+      var x=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/r.width));
+      var y=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/r.height));
+      art.style.setProperty('--ry',(x*9).toFixed(2)+'deg');art.style.setProperty('--rx',(-y*7).toFixed(2)+'deg');
+    });
+    hero.addEventListener('pointerleave',function(){art.style.setProperty('--ry','0deg');art.style.setProperty('--rx','0deg')});
+  }
+})();
+
+/* ===== Star rating (sent by Web3Forms to the site owner's email) ===== */
+(function(){
+  var box=document.getElementById('feedback'),row=document.getElementById('stars');
+  if(!box||!row)return;
+  var key=(box.getAttribute('data-key')||'').trim();
+  if(!key)return;
+  box.hidden=false;
+  var msg=document.getElementById('fbMsg'),stars=row.querySelectorAll('.star'),chosen=0,busy=false;
+  function paint(n){for(var i=0;i<stars.length;i++){stars[i].classList.toggle('on',i<n);stars[i].setAttribute('aria-pressed',String(i+1===chosen))}}
+  function lock(){for(var i=0;i<stars.length;i++)stars[i].disabled=true}
+  try{chosen=+localStorage.getItem('cv:rated')||0}catch(e){}
+  if(chosen){paint(chosen);lock();msg.textContent='Thanks for rating!';return}
+  row.addEventListener('pointerover',function(e){var v=e.target.getAttribute('data-v');if(v&&!busy&&!e.target.disabled)paint(+v)});
+  row.addEventListener('pointerleave',function(){paint(chosen)});
+  row.addEventListener('click',function(e){
+    var v=+e.target.getAttribute('data-v');
+    if(!v||busy)return;
+    busy=true;chosen=v;paint(v);msg.textContent='Sending…';
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:key,subject:'Cover Assignment Uni rating: '+v+'/5',message:'Rating: '+v+' out of 5'})})
+      .then(function(r){return r.json()})
+      .then(function(r){
+        if(!r.success)throw new Error('failed');
+        lock();msg.textContent='Thanks for rating!';
+        try{localStorage.setItem('cv:rated',String(v))}catch(x){}
+      })
+      .catch(function(){chosen=0;paint(0);msg.textContent='Could not send. Please tap again later.'})
+      .then(function(){busy=false});
+  });
+})();
