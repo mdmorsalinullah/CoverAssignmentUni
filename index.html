@@ -14,11 +14,18 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Cover Assignment Uni","alternateName":["CoverAssignmentUni"],"url":"https://coverassignmentuni.vercel.app/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cover Assignment Uni","url":"https://coverassignmentuni.vercel.app/","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free cover page maker for university assignments, lab reports and term papers, individual or group. Preview the A4 page and download PDF or Word.","featureList":["Assignment cover page","Lab report cover page","Term paper cover page","Group assignment and group term paper cover page","Download as PDF or Word","Optional university logo watermark"]}</script>
 <script>var d=document.documentElement;d.classList.add("js");if(/^#ready-/.test(location.hash)||window.PRESET)d.classList.add("student")</script>
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#1e40af">
+<meta property="og:image" content="https://coverassignmentuni.vercel.app/icon-512.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="pillnav" id="nav">
-<a class="brand" href="#top"><span class="logo-m"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.75h5.5l3 3v9.5H4z"/><path d="M9.5 1.75v3h3M6 8h4.5M6 10.5h4.5"/></svg></span>Cover Assignment Uni</a>
+<a class="brand" href="#top"><span class="logo-m"><svg width="26" height="26" aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" rx="114" fill="#1e40af"/><rect x="120" y="76" width="272" height="360" rx="22" fill="#fff"/><rect x="142" y="98" width="228" height="316" rx="6" fill="none" stroke="#1e40af" stroke-width="9"/><rect x="176" y="136" width="160" height="26" rx="8" fill="#1e40af"/><rect x="206" y="182" width="100" height="14" rx="7" fill="#9db2ee"/><rect x="176" y="224" width="160" height="70" rx="10" fill="#ffc53d"/><rect x="204" y="251" width="104" height="16" rx="8" fill="#1e40af"/><rect x="194" y="330" width="124" height="14" rx="7" fill="#9db2ee"/><rect x="180" y="366" width="152" height="20" rx="8" fill="#1e40af"/></svg></span>Cover Assignment Uni</a>
 <nav class="navlinks" aria-label="Sections"><a href="#how">How it works</a><a href="#features">Features</a><a href="#faq">FAQ</a></nav>
 <a class="navcta" href="#tool">Make cover page <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a>
 </header>
@@ -28,6 +35,7 @@
 <div class="hero-bg" aria-hidden="true"></div>
 <div class="hero-in">
 <div class="hero-copy">
+<div class="avg" hidden><span class="avgstar" aria-hidden="true">★</span><b class="avgnum"></b><span class="avgcount"></span></div>
 <p class="eyebrow">Free · No sign-up · A4 PDF and Word</p>
 <h1>Assignment, lab report &amp; term paper <span class="mark">cover pages</span> in seconds</h1>
 <p class="lead">Pick a type, add your details and download an A4 front page. Works for one student or a whole group.</p>
@@ -96,6 +104,7 @@
 
 <section id="tool" class="toolwrap">
 <div class="tool-head">
+<div class="avg" hidden><span class="avgstar" aria-hidden="true">★</span><b class="avgnum"></b><span class="avgcount"></span></div>
 <h2>Make your cover page</h2>
 <p>Create a university cover page for an assignment, lab report or term paper, for one student or a whole group. Fill in the details, check the A4 preview and download it as PDF or Word.</p>
 </div>
@@ -165,6 +174,16 @@
 </div>
 </section>
 
+<section class="reviews landing" id="reviews" hidden>
+<div class="wrap">
+<p class="kicker">Reviews</p>
+<h2 class="big">What students say</h2>
+<div class="rvlist" id="rvList"></div>
+<p class="rvempty" id="rvEmpty">No written reviews yet.</p>
+<div class="rvbtns"><button type="button" id="rvMore" hidden>Show more</button><button type="button" class="primary" id="rvWrite">Write a review</button></div>
+</div>
+</section>
+
 <section class="faq landing" id="faq">
 <div class="wrap narrow">
 <p class="kicker">FAQ</p>
@@ -178,23 +197,24 @@
 </div>
 </section>
 
-<!-- FEEDBACK: put your Web3Forms access key between the quotes of data-key. The section stays hidden while it is empty. -->
-<section class="fb" id="feedback" data-key="2616050d-cd0d-4276-b48d-86b0c6cb6868" hidden>
-<div class="wrap narrow">
-<p class="kicker">Rate us</p>
-<h2 class="big">How was it?</h2>
-<div class="rate">
-<div class="stars" id="stars" role="group" aria-label="Rate out of 5 stars"><button type="button" class="star" data-v="1" aria-label="1 star">★</button><button type="button" class="star" data-v="2" aria-label="2 stars">★</button><button type="button" class="star" data-v="3" aria-label="3 stars">★</button><button type="button" class="star" data-v="4" aria-label="4 stars">★</button><button type="button" class="star" data-v="5" aria-label="5 stars">★</button></div>
-<p id="fbMsg" role="status">Tap a star</p>
-</div>
-</div>
-</section>
 </main>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="mbar" id="mbar"><button type="button" id="mPrev">See preview</button><button type="button" class="primary" id="mDl">Download PDF</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="toastTxt"></span></div>
+<div class="rmodal" id="rmodal" hidden role="dialog" aria-modal="true" aria-labelledby="rtitle">
+<div class="rcard">
+<h2 id="rtitle">Rate Cover Assignment Uni</h2>
+<p id="rmsg" role="status">How was it? Tap a star.</p>
+<div class="stars" id="stars"><button type="button" class="star" data-v="1" aria-label="1 star">★</button><button type="button" class="star" data-v="2" aria-label="2 stars">★</button><button type="button" class="star" data-v="3" aria-label="3 stars">★</button><button type="button" class="star" data-v="4" aria-label="4 stars">★</button><button type="button" class="star" data-v="5" aria-label="5 stars">★</button></div>
+<textarea id="rtext" rows="3" maxlength="400" placeholder="Write a short review (optional)" aria-label="Review (optional)"></textarea>
+<button type="button" class="primary" id="rsend">Send rating</button>
+<p class="rsmall">Anonymous. Your written review is shown on this page.</p>
+<button type="button" class="ghost" id="rclose">Not now</button>
+</div>
+</div>
 <footer class="site-foot"><div class="wrap">Cover Assignment Uni · A free cover page maker for university assignments, lab reports and term papers.</div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="var x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';document.head.appendChild(x)"></script>
+<script src="config.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

@@ -485,32 +485,98 @@ load();applyPreset();syncParts();buildPlist();render();
   }
 })();
 
-/* ===== Star rating (sent by Web3Forms to the site owner's email) ===== */
+/* ===== Ratings and reviews (Supabase REST; settings are in config.js) ===== */
 (function(){
-  var box=document.getElementById('feedback'),row=document.getElementById('stars');
-  if(!box||!row)return;
-  var key=(box.getAttribute('data-key')||'').trim();
-  if(!key)return;
-  box.hidden=false;
-  var msg=document.getElementById('fbMsg'),stars=row.querySelectorAll('.star'),chosen=0,busy=false;
+  var $=function(i){return document.getElementById(i)};
+  var C=window.CA_CONFIG||{},modal=$('rmodal'),row=$('stars'),msg=$('rmsg'),note=$('note'),close=$('rclose'),text=$('rtext'),send=$('rsend');
+  if(!modal||!row||!C.SUPABASE_URL||!C.SUPABASE_KEY)return;
+  var PAGE=6,stars=row.querySelectorAll('.star'),ready=false,done=false,asked=false,busy=false,chosen=0,offset=0,timer;
+  try{done=!!localStorage.getItem('cv:stars')}catch(e){}
+
+  function call(path,opt){
+    opt=opt||{};
+    var ac=new AbortController(),t=setTimeout(function(){ac.abort()},9000),headers={apikey:C.SUPABASE_KEY};
+    if(/^eyJ/.test(C.SUPABASE_KEY))headers.Authorization='Bearer '+C.SUPABASE_KEY;
+    for(var k in (opt.headers||{}))headers[k]=opt.headers[k];
+    return fetch(C.SUPABASE_URL.replace(/\/+$/,'')+'/rest/v1'+path,{method:opt.method||'GET',body:opt.body,headers:headers,signal:ac.signal})
+      .then(function(r){clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);return r});
+  }
+  function stats(){
+    return call('/rpc/cover_feedback_stats',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+      .then(function(r){return r.json()})
+      .then(function(j){var d=Array.isArray(j)?j[0]:j;show(+d.total||0,+d.average||0)});
+  }
+  function show(count,avg){
+    ready=true;$('reviews').hidden=false;
+    var boxes=document.querySelectorAll('.avg');
+    for(var i=0;i<boxes.length;i++){
+      boxes[i].hidden=false;
+      boxes[i].querySelector('.avgnum').textContent=count?avg.toFixed(1):'';
+      boxes[i].querySelector('.avgcount').textContent=count?'average · '+count+(count===1?' rating':' ratings'):'No ratings yet · tap to rate';
+    }
+  }
+  function card(r){
+    var d=document.createElement('div'),s=document.createElement('div'),p=document.createElement('p'),w=document.createElement('small');
+    d.className='rvcard';s.className='rvs';
+    s.textContent='★★★★★'.slice(0,r.rating)+'☆☆☆☆☆'.slice(0,5-r.rating);s.setAttribute('aria-label',r.rating+' out of 5 stars');
+    p.textContent=r.comment;
+    w.textContent='Anonymous · '+new Date(r.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    d.appendChild(s);d.appendChild(p);d.appendChild(w);$('rvList').appendChild(d);
+  }
+  function reviews(reset){
+    if(reset){offset=0;$('rvList').textContent=''}
+    return call('/cover_feedback?select=rating,comment,created_at&comment=not.is.null&order=created_at.desc&limit='+(PAGE+1)+'&offset='+offset)
+      .then(function(r){return r.json()})
+      .then(function(a){
+        a.slice(0,PAGE).forEach(card);offset+=Math.min(a.length,PAGE);
+        $('rvMore').hidden=a.length<=PAGE;$('rvEmpty').hidden=offset>0;
+      });
+  }
+  stats().then(function(){return reviews(true)}).catch(function(){});
+
   function paint(n){for(var i=0;i<stars.length;i++){stars[i].classList.toggle('on',i<n);stars[i].setAttribute('aria-pressed',String(i+1===chosen))}}
-  function lock(){for(var i=0;i<stars.length;i++)stars[i].disabled=true}
-  try{chosen=+localStorage.getItem('cv:rated')||0}catch(e){}
-  if(chosen){paint(chosen);lock();msg.textContent='Thanks for rating!';return}
-  row.addEventListener('pointerover',function(e){var v=e.target.getAttribute('data-v');if(v&&!busy&&!e.target.disabled)paint(+v)});
-  row.addEventListener('pointerleave',function(){paint(chosen)});
+  function hide(){modal.hidden=true}
+  function open(){
+    if(!ready)return;
+    modal.hidden=false;
+    if(done){msg.textContent='You have already rated. Thank you!';text.hidden=send.hidden=row.hidden=true;close.textContent='Close';return}
+    stars[4].focus();
+  }
+  function ask(){
+    if(!ready||done||asked)return;
+    clearTimeout(timer);timer=setTimeout(function(){asked=true;open()},900);
+  }
+  var badges=document.querySelectorAll('.avg');
+  for(var b=0;b<badges.length;b++){
+    badges[b].setAttribute('role','button');badges[b].setAttribute('tabindex','0');badges[b].onclick=open;
+    badges[b].onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+  }
+  $('rvWrite').onclick=open;
+  $('rvMore').onclick=function(){reviews(false).catch(function(){})};
+  if(note&&window.MutationObserver){
+    new MutationObserver(function(){if(/^(PDF saved|Word file saved)/.test(note.textContent))ask()}).observe(note,{childList:true});
+  }
+  window.addEventListener('afterprint',ask);
+  close.onclick=hide;
+  modal.addEventListener('click',function(e){if(e.target===modal)hide()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
   row.addEventListener('click',function(e){
     var v=+e.target.getAttribute('data-v');
-    if(!v||busy)return;
-    busy=true;chosen=v;paint(v);msg.textContent='Sending…';
-    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:key,subject:'Cover Assignment Uni rating: '+v+'/5',message:'Rating: '+v+' out of 5'})})
-      .then(function(r){return r.json()})
-      .then(function(r){
-        if(!r.success)throw new Error('failed');
-        lock();msg.textContent='Thanks for rating!';
-        try{localStorage.setItem('cv:rated',String(v))}catch(x){}
-      })
-      .catch(function(){chosen=0;paint(0);msg.textContent='Could not send. Please tap again later.'})
-      .then(function(){busy=false});
+    if(!v||done)return;
+    chosen=v;paint(v);msg.textContent=v+' out of 5';
   });
+  send.onclick=function(){
+    if(busy||done)return;
+    if(!chosen){msg.textContent='Please choose a star first.';return}
+    busy=true;send.disabled=true;msg.textContent='Sending…';
+    call('/cover_feedback',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({rating:chosen,comment:text.value.trim().slice(0,400)||null})})
+      .then(function(){
+        done=true;try{localStorage.setItem('cv:stars',String(chosen))}catch(x){}
+        msg.textContent='Thanks for rating!';text.hidden=send.hidden=true;close.textContent='Close';
+        stats().then(function(){return reviews(true)}).catch(function(){});
+        setTimeout(hide,1800);
+      })
+      .catch(function(){msg.textContent='Could not send. Please try again.'})
+      .then(function(){busy=false;send.disabled=false});
+  };
 })();
