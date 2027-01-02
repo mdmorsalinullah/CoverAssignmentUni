@@ -485,32 +485,62 @@ load();applyPreset();syncParts();buildPlist();render();
   }
 })();
 
-/* ===== Star rating (sent by Web3Forms to the site owner's email) ===== */
+/* ===== Star rating: average shown to everyone, asked after PDF, Word or print ===== */
 (function(){
-  var box=document.getElementById('feedback'),row=document.getElementById('stars');
-  if(!box||!row)return;
-  var key=(box.getAttribute('data-key')||'').trim();
-  if(!key)return;
-  box.hidden=false;
-  var msg=document.getElementById('fbMsg'),stars=row.querySelectorAll('.star'),chosen=0,busy=false;
-  function paint(n){for(var i=0;i<stars.length;i++){stars[i].classList.toggle('on',i<n);stars[i].setAttribute('aria-pressed',String(i+1===chosen))}}
-  function lock(){for(var i=0;i<stars.length;i++)stars[i].disabled=true}
-  try{chosen=+localStorage.getItem('cv:rated')||0}catch(e){}
-  if(chosen){paint(chosen);lock();msg.textContent='Thanks for rating!';return}
-  row.addEventListener('pointerover',function(e){var v=e.target.getAttribute('data-v');if(v&&!busy&&!e.target.disabled)paint(+v)});
-  row.addEventListener('pointerleave',function(){paint(chosen)});
+  var $=function(i){return document.getElementById(i)};
+  var modal=$('rmodal'),row=$('stars'),msg=$('rmsg'),note=$('note'),close=$('rclose');
+  if(!modal||!row)return;
+  var api=window.__ratingApi||function(opts){
+    if(!/^https?:$/.test(location.protocol))return Promise.reject(new Error('offline'));
+    return fetch('/api/rating',opts).then(function(r){if(!r.ok)throw new Error('failed');return r.json()});
+  };
+  var stars=row.querySelectorAll('.star'),ready=false,rated=false,asked=false,busy=false,timer;
+  try{rated=!!localStorage.getItem('cv:stars')}catch(e){}
+  function show(d){
+    if(!d||typeof d.count!=='number')return;
+    ready=true;
+    var boxes=document.querySelectorAll('.avg');
+    for(var i=0;i<boxes.length;i++){
+      boxes[i].hidden=false;
+      boxes[i].querySelector('.avgnum').textContent=d.count?Number(d.average).toFixed(1):'';
+      boxes[i].querySelector('.avgcount').textContent=d.count?'average · '+d.count+(d.count===1?' rating':' ratings'):'No ratings yet · tap to rate';
+    }
+  }
+  // Tapping the badge also opens the rating box
+  var badges=document.querySelectorAll('.avg');
+  function openNow(){if(!ready||rated)return;modal.hidden=false;stars[4].focus()}
+  for(var b=0;b<badges.length;b++){
+    badges[b].setAttribute('role','button');badges[b].setAttribute('tabindex','0');badges[b].onclick=openNow;
+    badges[b].onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openNow()}};
+  }
+  api().then(show).catch(function(){});
+  function paint(n){for(var i=0;i<stars.length;i++)stars[i].classList.toggle('on',i<n)}
+  function hide(){modal.hidden=true}
+  function ask(){
+    if(!ready||rated||asked)return;
+    clearTimeout(timer);
+    timer=setTimeout(function(){asked=true;modal.hidden=false;stars[4].focus()},900);
+  }
+  if(note&&window.MutationObserver){
+    new MutationObserver(function(){if(/^(PDF saved|Word file saved)/.test(note.textContent))ask()}).observe(note,{childList:true});
+  }
+  window.addEventListener('afterprint',ask);
+  close.onclick=hide;
+  modal.addEventListener('click',function(e){if(e.target===modal)hide()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
+  row.addEventListener('pointerover',function(e){var v=e.target.getAttribute('data-v');if(v&&!busy&&!rated)paint(+v)});
+  row.addEventListener('pointerleave',function(){if(!busy&&!rated)paint(0)});
   row.addEventListener('click',function(e){
     var v=+e.target.getAttribute('data-v');
-    if(!v||busy)return;
-    busy=true;chosen=v;paint(v);msg.textContent='Sending…';
-    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:key,subject:'Cover Assignment Uni rating: '+v+'/5',message:'Rating: '+v+' out of 5'})})
-      .then(function(r){return r.json()})
-      .then(function(r){
-        if(!r.success)throw new Error('failed');
-        lock();msg.textContent='Thanks for rating!';
-        try{localStorage.setItem('cv:rated',String(v))}catch(x){}
+    if(!v||busy||rated)return;
+    busy=true;paint(v);msg.textContent='Sending…';
+    api({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stars:v})})
+      .then(function(d){
+        rated=true;show(d);msg.textContent='Thanks for rating!';close.textContent='Close';$('rtitle').textContent='Thank you';
+        try{localStorage.setItem('cv:stars',String(v))}catch(x){}
+        setTimeout(hide,1600);
       })
-      .catch(function(){chosen=0;paint(0);msg.textContent='Could not send. Please tap again later.'})
+      .catch(function(){paint(0);msg.textContent='Could not send. Please try again.'})
       .then(function(){busy=false});
   });
 })();

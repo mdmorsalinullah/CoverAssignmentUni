@@ -28,6 +28,7 @@
 <div class="hero-bg" aria-hidden="true"></div>
 <div class="hero-in">
 <div class="hero-copy">
+<div class="avg" hidden><span class="avgstar" aria-hidden="true">★</span><b class="avgnum"></b><span class="avgcount"></span></div>
 <p class="eyebrow">Free · No sign-up · A4 PDF and Word</p>
 <h1>Assignment, lab report &amp; term paper <span class="mark">cover pages</span> in seconds</h1>
 <p class="lead">Pick a type, add your details and download an A4 front page. Works for one student or a whole group.</p>
@@ -96,6 +97,7 @@
 
 <section id="tool" class="toolwrap">
 <div class="tool-head">
+<div class="avg" hidden><span class="avgstar" aria-hidden="true">★</span><b class="avgnum"></b><span class="avgcount"></span></div>
 <h2>Make your cover page</h2>
 <p>Create a university cover page for an assignment, lab report or term paper, for one student or a whole group. Fill in the details, check the A4 preview and download it as PDF or Word.</p>
 </div>
@@ -178,21 +180,18 @@
 </div>
 </section>
 
-<!-- FEEDBACK: put your Web3Forms access key between the quotes of data-key. The section stays hidden while it is empty. -->
-<section class="fb" id="feedback" data-key="2616050d-cd0d-4276-b48d-86b0c6cb6868" hidden>
-<div class="wrap narrow">
-<p class="kicker">Rate us</p>
-<h2 class="big">How was it?</h2>
-<div class="rate">
-<div class="stars" id="stars" role="group" aria-label="Rate out of 5 stars"><button type="button" class="star" data-v="1" aria-label="1 star">★</button><button type="button" class="star" data-v="2" aria-label="2 stars">★</button><button type="button" class="star" data-v="3" aria-label="3 stars">★</button><button type="button" class="star" data-v="4" aria-label="4 stars">★</button><button type="button" class="star" data-v="5" aria-label="5 stars">★</button></div>
-<p id="fbMsg" role="status">Tap a star</p>
-</div>
-</div>
-</section>
 </main>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="mbar" id="mbar"><button type="button" id="mPrev">See preview</button><button type="button" class="primary" id="mDl">Download PDF</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="toastTxt"></span></div>
+<div class="rmodal" id="rmodal" hidden role="dialog" aria-modal="true" aria-labelledby="rtitle">
+<div class="rcard">
+<h2 id="rtitle">Rate Cover Assignment Uni</h2>
+<p id="rmsg" role="status">How was it? Tap a star.</p>
+<div class="stars" id="stars"><button type="button" class="star" data-v="1" aria-label="1 star">★</button><button type="button" class="star" data-v="2" aria-label="2 stars">★</button><button type="button" class="star" data-v="3" aria-label="3 stars">★</button><button type="button" class="star" data-v="4" aria-label="4 stars">★</button><button type="button" class="star" data-v="5" aria-label="5 stars">★</button></div>
+<button type="button" class="ghost" id="rclose">Not now</button>
+</div>
+</div>
 <footer class="site-foot"><div class="wrap">Cover Assignment Uni · A free cover page maker for university assignments, lab reports and term papers.</div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="var x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';document.head.appendChild(x)"></script>
 <script src="script.js"></script>
